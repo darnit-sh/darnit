@@ -1,6 +1,7 @@
 import { parse, type DefaultTreeAdapterTypes as T } from "parse5";
 import { vendorName } from "../detect.js";
 import { ModelId, recordModels, ReplacementSchema, type ChangeRecord, type Replacement } from "../records/schema.js";
+import { fineTuned, knownStatuses, modelText, plain, replacementColumn } from "./page-cells.js";
 
 // fix.models for each model record, from the vendor's deprecations page, with each record's notes as a cross-check.
 // Page and notes are data: read as text, never turned into code, paths or patterns.
@@ -30,9 +31,9 @@ const allModels = (parts: string[]) => (parts.every(isModel) ? parts : undefined
 
 /** The model ids in a table's model cell, or undefined for a row about something else, such as an endpoint, a header or an API. */
 export function cellModels(text: string): string[] | undefined {
-  // "gpt-5", or a snapshot and the aliases pointing to it: "gpt-4-0613 | gpt-4, gpt-4-completions".
+  // "gpt-5", or a snapshot and the aliases pointing to it: "gpt-4-0613 | gpt-4, gpt-4-completions", before any past price.
   // Here and below, a run of spaces is tried only from where it starts, so a long run is read once.
-  const listed = allModels(text.split(/(?:(?<!\s)\s+)?[|,]\s*/));
+  const listed = allModels(modelText(text).split(/(?:(?<!\s)\s+)?[|,]\s*/));
   if (listed) return listed;
   // "GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20)", "gpt-4-0125-preview (including a and b, which point to this snapshot)".
   // A family name stands for its alias: GPT-4o is gpt-4o, GPT-4o mini is gpt-4o-mini. Anything else, such as "Assistants API (v1)", is no model.
@@ -50,14 +51,11 @@ export function cellModels(text: string): string[] | undefined {
 // The page writes "no replacement" as an em dash; notes darnit writes say it in words.
 const EM_DASH = "\u2014";
 const NONE = "no replacement named";
-// What a cell of a deprecation table may hold besides text, each with the attributes it may carry.
-const INLINE: Record<string, readonly string[]> = { code: [], a: ["href"], strong: [], em: [], br: [], sup: [] };
 export const MAX_CELL = 10_000;
 // A cell holding these is refused: markup characters, controls and bidi controls.
 const UNSAFE = /[<>\p{Cc}\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 // A letter, digit or mark outside ASCII, such as a Cyrillic o: a table holding one is not read as a person would.
 const NON_ASCII = /(?![\0-\x7f])[\p{L}\p{N}\p{M}]/u;
-const REPLACEMENT = new Set(["recommended replacement", "substitute model"]);
 // "!important" and the spaces before it, tried only where a run of spaces starts, so a long run is read once.
 const IMPORTANT = /(?<!\s)\s*!\s*important$/;
 
@@ -96,12 +94,6 @@ const text = (n: T.ChildNode): string =>
           : n.childNodes.map(text).join("");
 /** HTML's whitespace collapsing: ASCII whitespace only, so a no-break space stays a character. */
 const collapse = (s: string) => s.replace(/[\t\n\f\r ]+/g, " ").replace(/^ | $/g, "");
-/** Whether a cell's elements are all ones a deprecation table may hold, with only the attributes each may carry. */
-const plain = (n: T.ChildNode): boolean =>
-  !isElement(n) ||
-  (Object.hasOwn(INLINE, n.tagName) &&
-    n.attrs.every((a) => INLINE[n.tagName]!.includes(a.name)) &&
-    n.childNodes.every(plain));
 
 /** The letters and digits a person reads in text, lower case. */
 export const fold = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -177,11 +169,13 @@ export function shutdownDate(cell: string): string | undefined {
     : undefined;
 }
 
-// Why darnit does not read a table besides its structure: a row's cells, markup in a cell, a letter outside ASCII.
+// Why darnit does not read a table besides its structure: a row's cells, markup in a cell, a letter outside ASCII,
+// a row's status.
 export const TABLE_ERRORS = [
   "a row has a different number of cells from its header",
   "a cell holds markup darnit does not read in a deprecation table",
   "it holds a letter, digit or mark outside ASCII",
+  "a row has a status other than Deprecated or Restricted access",
 ];
 export const ONLY = " where darnit reads only a table, its sections, rows and cells, each with at most a class";
 
@@ -193,8 +187,9 @@ export type Page = { replacements: Map<string, string[]>; tables: Table[]; rows:
 
 /**
  * The tables a browser shows on OpenAI's deprecations page, from the tree the WHATWG HTML parser (parse5) builds. A
- * deprecation table has the shutdown date first, then the model, any price columns, and the replacement column; its
- * cells may hold only text, code, strong, em, br, sup and a link, every row as many cells as its header.
+ * deprecation table has the shutdown date first, then the model, then the replacement column among status, price and
+ * notice date columns; its cells may hold only text, code, strong, em, br, sup, a link and the page's own span and
+ * small, every row as many cells as its header.
  */
 export function readPage(html: string): Page {
   const replacements = new Map<string, string[]>();
@@ -205,14 +200,14 @@ export function readPage(html: string): Page {
     const cells = trs.map(children);
     const texts = cells.map((row) => row.map((c) => collapse(text(c))));
     const [head = []] = texts;
-    const to =
-      head[0]?.toLowerCase() === "shutdown date" ? head.findIndex((h) => REPLACEMENT.has(h.toLowerCase())) : -1;
-    const [strict, markup, ascii] = [
+    const to = replacementColumn(head);
+    const found = [
       to >= 2 && cells.some((row) => row.length !== head.length),
       to >= 2 && cells.some((row) => row.some((c) => !c.childNodes.every(plain))),
       NON_ASCII.test(text(table)),
-    ].map((found, i) => (found ? TABLE_ERRORS[i] : undefined));
-    const error = structure ?? strict ?? markup ?? ascii;
+      to >= 2 && !knownStatuses(head, texts),
+    ].indexOf(true);
+    const error = structure ?? TABLE_ERRORS[found];
     tables.push({ label, folded: fold(text(table)), ...(error ? { error } : {}) });
     if (error) continue;
     for (const [i, row] of texts.entries()) {
@@ -221,7 +216,7 @@ export function readPage(html: string): Page {
         models = cellModels(row[1]!);
         for (const m of models ?? []) replacements.set(m, [...(replacements.get(m) ?? []), row[to]!]);
         // A row retiring fine-tuning on a model, not calls to it: exempt when that is a real model.
-        exempt = models ? undefined : /^New fine-tuning training on ([a-z0-9._:-]+)$/.exec(row[1]!)?.[1];
+        exempt = models ? undefined : fineTuned(row[1]!);
         if (models || exempt) read = [...(models ?? []), ...offered(row[to]!)];
       }
       const shutdown = models && shutdownDate(row[0]!);
@@ -244,9 +239,12 @@ const SETTING = /^(\S+) \(([a-z_.]{1,40}: [a-z0-9_.-]{1,40})\)$/;
 const isListed = (s: string) => isModel(s) || (s.endsWith("*") && isModel(s.slice(0, -1)));
 const either = (ids: string[]) =>
   ids.length < 3 ? ids.join(" or ") : `${ids.slice(0, -1).join(", ")}, or ${ids.at(-1)}`;
-/** The model ids a replacement cell offers as a choice, "a or b" or "a, b, or c", or undefined for any other cell. */
+/**
+ * The model ids a replacement cell offers as a choice, "a or b" or "a, b, or c", each as written or with what it is
+ * for, as in "a, or b for latency-sensitive tasks"; undefined for any other cell.
+ */
 const choice = (text: string) => {
-  const ids = text.split(/,? or |, /);
+  const ids = text.split(/,? or |, /).map((part) => part.replace(/^(\S+) for .*$/, "$1"));
   return ids.length > 1 && ids.every(isListed) ? ids : undefined;
 };
 /** Every model id a replacement cell names, a family without its "*". */

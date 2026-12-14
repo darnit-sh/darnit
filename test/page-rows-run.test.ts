@@ -15,6 +15,8 @@ import { recordModels } from "../src/records/schema.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const FIXTURE = readFile(join(ROOT, "test/fixtures/deprecations.html"), "utf8");
+// The page's tables in its layout of a schedule and an archive.
+const SCHEDULE = readFile(join(ROOT, "test/fixtures/deprecations-schedule.html"), "utf8");
 // A spec of its own, as the committed one changes with every refresh; the page's rows need no model it lists.
 const SPEC = `openapi: 3.1.0\ninfo: { title: t, version: "1" }\npaths: {}\n`;
 // Children print as they would for a person: GitHub's annotation format only shows under GITHUB_ACTIONS.
@@ -197,6 +199,27 @@ describe("npm run corpus on a page whose rows it cannot save", () => {
       expect(out.code).toBe(1);
       expect(out.out).toContain("darnit read no model row from the page");
       expect(out.saved).toBeUndefined();
+    } finally {
+      await at.done();
+    }
+  });
+
+  it("stops on the schedule layout at its one row a person has yet to confirm, and saves every row once it is listed", async () => {
+    const at = await corpusRoot();
+    try {
+      const html = await SCHEDULE;
+      const row = readPage(html).rows.find((r) => r.label === "table 2 row 3")!;
+      const out = await at.run(200, html);
+      expect(out.code, out.out).toBe(1);
+      const named = out.out.split("\n").filter((l) => l.startsWith("  "));
+      expect(named.length).toBeGreaterThan(0);
+      expect(named.filter((l) => !l.startsWith(`  table 2 row 3 (folded: ${row.folded}) may name `))).toEqual([]);
+      expect(out.saved).toBeUndefined();
+      await writeFile(join(at.rows, "../non-model-rows.txt"), `${row.folded}\n`);
+      const listed = await at.run(200, html);
+      expect(listed.code, listed.out).toBe(0);
+      expect(listed.out).toContain("openai: saved corpus/openai/page-rows.json, 170 rows");
+      expect(readPageRows(listed.saved!, at.url).page).toStrictEqual(readPage(html));
     } finally {
       await at.done();
     }
