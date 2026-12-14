@@ -1,0 +1,1113 @@
+<!-- Deprecation tables from https://developers.openai.com/api/docs/deprecations in its layout of one schedule of models, one of features and endpoints, and an archive: trimmed to the tables, each as the page writes it, inside its own ancestors with their class, id and style. The archive sits under an element with the class hidden, which darnit reads as shown. -->
+<html>
+<body class="overflow-x-hidden">
+<div class="min-h-dvh">
+<div class="flex" style="padding-top: var(--docs-header-offset);">
+<main class="min-w-0 flex-1 lg:pl-[var(--docs-content-offset,240px)]">
+<div class="page-container md:max-w-6xl pb-12 pt-0">
+<div class="mx-auto md:w-full grid grid-cols-1 gap-12 max-w-7xl xl:grid-cols-[minmax(0,1fr)_200px]">
+<div class="relative flex flex-col xl:col-start-1 xl:row-start-1">
+<article id="mainContent" class="prose prose-content dark:prose-invert max-w-none pt-4 pb-0">
+<div class="deprecation-schedule">
+<div class="table-wrapper md:max-w-5xl mx-auto overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr>
+<th>Shutdown date</th>
+<th>Affected model</th>
+<th>Status</th>
+<th>Recommended replacement</th>
+<th>Notice date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><span id="2026-06-11-gpt-5-and-o3-model-deprecations"><code>gpt-5</code>, <code>gpt-5-2025-08-07</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code></td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><code>gpt-5-mini</code>, <code>gpt-5-mini-2025-08-07</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.1-terra</code></td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><code>gpt-5-nano</code>, <code>gpt-5-nano-2025-08-07</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><code>gpt-5-pro</code>, <code>gpt-5-pro-2025-10-06</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code> (<code>reasoning.mode: pro</code>) in the Responses API</td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><code>o3</code>, <code>o3-2025-04-16</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code></td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 11, 2026</strong></td>
+<td><code>o3-pro</code>, <code>o3-pro-2025-06-10</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code> (<code>reasoning.mode: pro</code>) in the Responses API</td>
+<td>Jun 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 6, 2027</strong></td>
+<td><span id="2026-10-01-text-to-speech-models"><code>tts-1</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 6, 2027</strong></td>
+<td><code>tts-1-hd</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 6, 2027</strong></td>
+<td><code>gpt-4o-mini-tts</code>, <code>gpt-4o-mini-tts-2025-03-20</code>, <code>gpt-4o-mini-tts-2025-12-15</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 14, 2027</strong></td>
+<td><span id="2026-10-14-gpt-4-series-model-deprecations"><code>gpt-4o</code>, <code>gpt-4o-2024-08-06</code>, <code>gpt-4o-2024-11-20</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Oct 14, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 14, 2027</strong></td>
+<td><code>gpt-4o-mini</code>, <code>gpt-4o-mini-2024-07-18</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Oct 14, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 14, 2027</strong></td>
+<td><code>gpt-4.1</code>, <code>gpt-4.1-2025-04-14</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Oct 14, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 14, 2027</strong></td>
+<td><code>gpt-4.1-mini</code>, <code>gpt-4.1-mini-2025-04-14</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Oct 14, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><span id="2026-07-20-legacy-audio-realtime-and-transcription-models"><code>gpt-realtime</code>, <code>gpt-realtime-2025-08-28</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-audio</code>, <code>gpt-audio-2025-08-28</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-4o-audio</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-4o-realtime</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-realtime-mini</code>, <code>gpt-realtime-mini-2025-12-15</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-audio-mini</code>, <code>gpt-audio-mini-2025-12-15</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-4o-mini-realtime</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-4o-mini-audio</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 20, 2027</strong></td>
+<td><code>gpt-4o-mini-transcribe-2025-03-20</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-4o-mini-transcribe-2025-12-15</code></td>
+<td>Jul 20, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 1, 2027</strong></td>
+<td><span id="2026-11-05-gpt-55-cyber"><code>gpt-5.5-cyber-preview</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td>The most capable cyber model available to you.</td>
+<td>Nov 5, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 10, 2027</strong></td>
+<td><span id="2026-11-10-gpt-image-2"><code>gpt-image-2</code>, <code>gpt-image-2-2026-04-21</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-image-2.6-sunburst</code> or <code>gpt-image-2.6-flare</code></td>
+<td>Nov 10, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 26, 2027</strong></td>
+<td><span id="2026-08-26-transcription-models"><code>whisper-1</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-live-transcribe</code> or <code>gpt-transcribe</code></td>
+<td>Aug 26, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 26, 2027</strong></td>
+<td><code>gpt-4o-transcribe</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-live-transcribe</code> or <code>gpt-transcribe</code></td>
+<td>Aug 26, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 26, 2027</strong></td>
+<td><code>gpt-4o-mini-transcribe</code>, <code>gpt-4o-mini-transcribe-2025-12-15</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-live-transcribe</code> or <code>gpt-transcribe</code></td>
+<td>Aug 26, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 26, 2027</strong></td>
+<td><code>gpt-4o-transcribe-diarize</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-live-transcribe</code> or <code>gpt-transcribe</code></td>
+<td>Aug 26, 2026</td>
+</tr>
+<tr>
+<td><strong>Apr 1, 2027</strong></td>
+<td><span id="2026-10-01-gpt-53-codex-gpt-51-gpt-54-nano"><code>gpt-5.3-codex</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Apr 1, 2027</strong></td>
+<td><code>gpt-5.4-nano</code>, <code>gpt-5.4-nano-2026-03-17</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6-luna</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Apr 1, 2027</strong></td>
+<td><code>gpt-5.1</code>, <code>gpt-5.1-2025-11-13</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-6.2-sol</code></td>
+<td>Oct 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Jun 1, 2027</strong></td>
+<td><span id="2026-12-01-gpt-realtime-2"><code>gpt-realtime-2</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-realtime-2.1</code></td>
+<td>Dec 1, 2026</td>
+</tr>
+<tr>
+<td><strong>Jun 1, 2027</strong></td>
+<td><span id="2026-12-01-gpt-live-1"><code>gpt-live-1</code></span></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><code>gpt-live-1.1</code></td>
+<td>Dec 1, 2026</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="deprecation-schedule">
+<div class="table-wrapper md:max-w-5xl mx-auto overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr>
+<th>Shutdown date</th>
+<th>Affected feature or endpoint</th>
+<th>Status</th>
+<th>Recommended replacement</th>
+<th>Notice date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dec 15, 2026</strong></td>
+<td>Self-serve fine-tuning API and dashboard</td>
+<td><span data-deprecation-status="restricted-access">Restricted access</span></td>
+<td>See the <a href="#update-to-openais-self-serve-fine-tuning">fine-tuning timeline</a>.</td>
+<td>May 7, 2026</td>
+</tr>
+<tr>
+<td><strong>Jan 11, 2027</strong></td>
+<td>GPT-5.2, GPT-5.4, and GPT-5.4 mini with EU data residency and <code>service_tier: fast</code> or <code>priority</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td>The same models with EU data residency and Standard processing (<code>service_tier: default</code>), or the <a href="/api/docs/guides/latest-model?model=gpt-6.2-astra">GPT-6.2 model family</a>.</td>
+<td>Nov 18, 2026</td>
+</tr>
+<tr>
+<td><strong>Feb 26, 2027</strong></td>
+<td><code>/v1/audio/translations</code></td>
+<td><span data-deprecation-status="deprecated">Deprecated</span></td>
+<td><a href="/api/docs/guides/realtime-translation"><code>/v1/realtime/translations</code></a></td>
+<td>Aug 26, 2026</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="table-wrapper md:max-w-5xl mx-auto overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/jobs</code> and its subpaths</td>
+<td>You can no longer create jobs, look up past jobs, or list events and checkpoints by job ID.</td>
+</tr>
+<tr>
+<td><code>/checkpoints/{fine_tuned_model_checkpoint}/permissions</code> and its subpaths</td>
+<td>Organization owners can no longer list, grant, or revoke checkpoint access across projects through the API. Existing permissions remain in place.</td>
+</tr>
+<tr>
+<td><code>/alpha/graders/run</code> and <code>/alpha/graders/validate</code></td>
+<td>You can no longer run or validate standalone fine-tuning graders.</td>
+</tr>
+<tr>
+<td><code>/model_limits</code></td>
+<td>You can no longer retrieve training limits through the API.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper md:max-w-5xl mx-auto overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr>
+<th>Date</th>
+<th>Update</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May 7, 2026</td>
+<td>Organizations that have never run a fine-tuning job can no longer create one.</td>
+</tr>
+<tr>
+<td>July 2, 2026</td>
+<td>Organizations that haven’t run inference on a fine-tuned model in the past 60 days can no longer create training jobs.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>The self-serve fine-tuning API and the <strong>Fine-tuning</strong> tab in the Platform dashboard are no longer available.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<astro-island>
+<div class="expn expn-linked">
+<div class="expn-content hidden" id="expander-_r75R_0_">
+<astro-slot>
+<div class="deprecation-schedule">
+<div class="table-wrapper md:max-w-5xl mx-auto overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr>
+<th>Shutdown date</th>
+<th>Affected model or feature</th>
+<th>Listed replacement</th>
+<th>Notice date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dec 1, 2026</strong></td>
+<td><span id="2026-06-02-gpt-image-model-deprecations"><code>gpt-image-1-mini</code></span></td>
+<td><code>gpt-image-2.6-sunburst</code> or <code>gpt-image-2.6-flare</code></td>
+<td>Jun 2, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 1, 2026</strong></td>
+<td><code>gpt-image-1.5</code>, <code>gpt-image-1.5-2025-12-16</code></td>
+<td><code>gpt-image-2.6-sunburst</code> or <code>gpt-image-2.6-flare</code></td>
+<td>Jun 2, 2026</td>
+</tr>
+<tr>
+<td><strong>Dec 1, 2026</strong></td>
+<td><code>chatgpt-image-latest</code></td>
+<td><code>gpt-image-2.6-sunburst</code> or <code>gpt-image-2.6-flare</code></td>
+<td>Jun 2, 2026</td>
+</tr>
+<tr>
+<td><strong>Nov 30, 2026</strong></td>
+<td><span id="2026-06-03-reusable-prompts"><code>/v1/prompts</code> and reusable prompt objects</span></td>
+<td><a href="/api/docs/guides/prompting/migrate-from-prompt-object">Move prompts into code</a></td>
+<td>Jun 3, 2026</td>
+</tr>
+<tr>
+<td><strong>Nov 30, 2026</strong></td>
+<td><span id="2026-06-03-evals-platform">Evals API and dashboard, Datasets, prompt optimizer, and graders for eval workflows</span></td>
+<td><a href="/api/docs/guides/evals">Promptfoo</a>. <a href="#update-to-openais-self-serve-fine-tuning">Fine-tuning</a></td>
+<td>Jun 3, 2026</td>
+</tr>
+<tr>
+<td><strong>Nov 30, 2026</strong></td>
+<td><span id="2026-06-03-agent-builder">Agent Builder</span></td>
+<td><a href="/api/docs/guides/agent-builder/migrate-from-agent-builder">Agents SDK or ChatGPT Workspace Agents</a></td>
+<td>Jun 3, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><span id="2026-04-22-legacy-gpt-model-snapshots"><code>gpt-3.5-turbo-0125</code>, <code>gpt-3.5-turbo</code>, <code>gpt-3.5-turbo-completions</code></span></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-4-0613</code>, <code>gpt-4</code>, <code>gpt-4-0613-completions</code>, <code>gpt-4-completions</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-4-1106-preview</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-4-turbo</code>, <code>gpt-4-turbo-2024-04-09</code>, <code>gpt-4-turbo-completions</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-4.1-nano</code>, <code>gpt-4.1-nano-2025-04-14</code></td>
+<td><code>gpt-5.6-luna</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-4o-2024-05-13</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>gpt-image-1</code></td>
+<td><code>gpt-image-2.5-sunburst</code> or <code>gpt-image-2.5-flare</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>o1-2024-12-17</code>, <code>o1</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>o1-pro-2025-03-19</code>, <code>o1-pro</code></td>
+<td><code>gpt-5.6-sol</code> (<code>reasoning.mode: pro</code>)</td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>o3-mini-2025-01-31</code>, <code>o3-mini</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>ft-o4-mini-2025-04-16</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 23, 2026</strong></td>
+<td><code>o4-mini-2025-04-16</code>, <code>o4-mini</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Oct 1, 2026</strong></td>
+<td><span id="2026-09-11-gpt-54-cyber"><code>gpt-5.4-cyber</code></span></td>
+<td>The most capable cyber model available to you.</td>
+<td>Sep 11, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 28, 2026</strong></td>
+<td><span id="2025-09-26-legacy-gpt-model-snapshots"><code>gpt-3.5-turbo-instruct</code></span></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Sep 28, 2026</strong></td>
+<td><code>babbage-002</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Sep 28, 2026</strong></td>
+<td><code>davinci-002</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Sep 28, 2026</strong></td>
+<td><code>gpt-3.5-turbo-1106</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><span id="2026-03-24-sora-2-video-generation-models-and-videos-api">Videos API</span></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><code>sora-2</code></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><code>sora-2-pro</code></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><code>sora-2-2025-10-06</code></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><code>sora-2-2025-12-08</code></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Sep 24, 2026</strong></td>
+<td><code>sora-2-pro-2025-10-06</code></td>
+<td>No one-to-one replacement</td>
+<td>Mar 24, 2026</td>
+</tr>
+<tr>
+<td><strong>Aug 26, 2026</strong></td>
+<td><span id="2025-08-20-assistants-api">Assistants API</span></td>
+<td>Responses API and Conversations API (<a href="/api/docs/assistants/migration">migration guide</a>)</td>
+<td>Aug 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Aug 10, 2026</strong></td>
+<td><span id="2026-05-08-gpt-52-chat-latest-and-gpt-53-chat-latest-model-snapshots"><code>gpt-5.2-chat-latest</code></span></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>May 8, 2026</td>
+</tr>
+<tr>
+<td><strong>Aug 10, 2026</strong></td>
+<td><code>gpt-5.3-chat-latest</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>May 8, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><span id="2026-04-22-legacy-gpt-model-snapshots-july-2026-shutdown"><code>computer-use-preview-2025-03-11</code>, <code>computer-use-preview</code></span></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-4o-mini-search-preview-2025-03-11</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-4o-search-preview-2025-03-11</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5-chat-latest</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5-codex</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5.1-chat-latest</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5.1-codex</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5.1-codex-max</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5.1-codex-mini</code></td>
+<td><code>gpt-5.6-terra</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-audio-mini-2025-10-06</code></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-realtime-mini-2025-10-06</code></td>
+<td><code>gpt-realtime-2.1-mini</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>o3-deep-research-2025-06-26</code>, <code>o3-deep-research</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>o4-mini-deep-research-2025-06-26</code>, <code>o4-mini-deep-research</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>Jul 23, 2026</strong></td>
+<td><code>gpt-5.2-codex</code></td>
+<td><code>gpt-5.6-sol</code></td>
+<td>Apr 22, 2026</td>
+</tr>
+<tr>
+<td><strong>May 12, 2026</strong></td>
+<td><span id="2025-11-14-dalle-model-snapshots"><code>dall-e-2</code></span></td>
+<td><a href="/api/docs/guides/image-generation">Image generation guide</a></td>
+<td>Nov 14, 2025</td>
+</tr>
+<tr>
+<td><strong>May 12, 2026</strong></td>
+<td><code>dall-e-3</code></td>
+<td><a href="/api/docs/guides/image-generation">Image generation guide</a></td>
+<td>Nov 14, 2025</td>
+</tr>
+<tr>
+<td><strong>May 12, 2026</strong></td>
+<td><span id="2025-09-15-realtime-api-beta">OpenAI-Beta: realtime=v1</span></td>
+<td><a href="/api/docs/guides/realtime#beta-to-ga-migration">Realtime API migration guide</a></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><span id="2025-09-15-gpt-4o-realtime-preview-models"><code>gpt-4o-realtime-preview</code></span></td>
+<td><code>gpt-realtime-1.5</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><code>gpt-4o-realtime-preview-2025-06-03</code></td>
+<td><code>gpt-realtime-1.5</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><code>gpt-4o-realtime-preview-2024-12-17</code></td>
+<td><code>gpt-realtime-1.5</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><code>gpt-4o-mini-realtime-preview</code></td>
+<td><code>gpt-realtime-mini</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><code>gpt-4o-audio-preview</code></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>May 7, 2026</strong></td>
+<td><code>gpt-4o-mini-audio-preview</code></td>
+<td><code>gpt-audio-mini</code></td>
+<td>Sep 15, 2025</td>
+</tr>
+<tr>
+<td><strong>Mar 26, 2026</strong></td>
+<td><span id="2025-09-26-legacy-gpt-model-snapshots-march-2026-shutdown"><code>gpt-4-0314</code></span></td>
+<td><code>gpt-5</code>, or <code>gpt-4.1</code> for latency-sensitive tasks that don’t require reasoning</td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Mar 26, 2026</strong></td>
+<td><code>gpt-4-0125-preview</code> (including <code>gpt-4-turbo-preview</code> and <code>gpt-4-turbo-preview-completions</code>, which point to this snapshot)</td>
+<td><code>gpt-5</code>, or <code>gpt-4.1</code> for latency-sensitive tasks that don’t require reasoning</td>
+<td>Sep 26, 2025</td>
+</tr>
+<tr>
+<td><strong>Feb 17, 2026</strong></td>
+<td><span id="2025-11-18-chatgpt-4o-latest-snapshot"><code>chatgpt-4o-latest</code></span></td>
+<td><code>gpt-5.1-chat-latest</code></td>
+<td>Nov 18, 2025</td>
+</tr>
+<tr>
+<td><strong>Feb 12, 2026</strong></td>
+<td><span id="2025-11-17-codex-mini-latest-model-snapshot"><code>codex-mini-latest</code></span></td>
+<td><code>gpt-5-codex-mini</code></td>
+<td>Nov 17, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 27, 2025</strong></td>
+<td><span id="2025-04-28-text-moderation"><code>text-moderation-007</code></span></td>
+<td><code>omni-moderation</code></td>
+<td>Apr 28, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 27, 2025</strong></td>
+<td><code>text-moderation-stable</code></td>
+<td><code>omni-moderation</code></td>
+<td>Apr 28, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 27, 2025</strong></td>
+<td><code>text-moderation-latest</code></td>
+<td><code>omni-moderation</code></td>
+<td>Apr 28, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 27, 2025</strong></td>
+<td><code>o1-mini</code></td>
+<td><code>o4-mini</code></td>
+<td>Apr 28, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 10, 2025</strong></td>
+<td><span id="2025-06-10-gpt-4o-realtime-preview-2024-10-01"><code>gpt-4o-realtime-preview-2024-10-01</code></span></td>
+<td><code>gpt-realtime-1.5</code></td>
+<td>Jun 10, 2025</td>
+</tr>
+<tr>
+<td><strong>Oct 10, 2025</strong></td>
+<td><span id="2025-06-10-gpt-4o-audio-preview-2024-10-01"><code>gpt-4o-audio-preview-2024-10-01</code></span></td>
+<td><code>gpt-audio-1.5</code></td>
+<td>Jun 10, 2025</td>
+</tr>
+<tr>
+<td><strong>Jul 28, 2025</strong></td>
+<td><span id="2025-04-28-o1-preview-and-o1-mini"><code>o1-preview</code></span></td>
+<td><code>o3</code></td>
+<td>Apr 28, 2025</td>
+</tr>
+<tr>
+<td><strong>Jul 14, 2025</strong></td>
+<td><span id="2025-04-14-gpt-45-preview"><code>gpt-4.5-preview</code></span></td>
+<td><code>gpt-4.1</code></td>
+<td>Apr 14, 2025</td>
+</tr>
+<tr>
+<td><strong>Jun 6, 2025</strong></td>
+<td><span id="2024-06-06-gpt-4-32k-and-vision-preview-models"><code>gpt-4-32k</code></span> <small class="deprecation-archive-price">Historical price $60.00 / 1M input tokens + $120 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 6, 2024</td>
+</tr>
+<tr>
+<td><strong>Jun 6, 2025</strong></td>
+<td><code>gpt-4-32k-0613</code> <small class="deprecation-archive-price">Historical price $60.00 / 1M input tokens + $120 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 6, 2024</td>
+</tr>
+<tr>
+<td><strong>Jun 6, 2025</strong></td>
+<td><code>gpt-4-32k-0314</code> <small class="deprecation-archive-price">Historical price $60.00 / 1M input tokens + $120 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 13, 2023</td>
+</tr>
+<tr>
+<td><strong>Dec 18, 2024</strong></td>
+<td><span id="2024-10-02-assistants-api-beta-v1">OpenAI-Beta: assistants=v1</span></td>
+<td>OpenAI-Beta: assistants=v2 (<a href="/api/docs/assistants/migration">migration guide</a>)</td>
+<td>Oct 2, 2024</td>
+</tr>
+<tr>
+<td><strong>Dec 6, 2024</strong></td>
+<td><code>gpt-4-vision-preview</code> <small class="deprecation-archive-price">Historical price $10.00 / 1M input tokens + $30 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 6, 2024</td>
+</tr>
+<tr>
+<td><strong>Dec 6, 2024</strong></td>
+<td><code>gpt-4-1106-vision-preview</code> <small class="deprecation-archive-price">Historical price $10.00 / 1M input tokens + $30 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 6, 2024</td>
+</tr>
+<tr>
+<td><strong>Oct 28, 2024</strong></td>
+<td><span id="2024-08-29-fine-tuning-training-on-babbage-002-and-davinci-002-models">New fine-tuning training on <code>babbage-002</code></span></td>
+<td><code>gpt-4o-mini</code></td>
+<td>Aug 29, 2024</td>
+</tr>
+<tr>
+<td><strong>Oct 28, 2024</strong></td>
+<td>New fine-tuning training on <code>davinci-002</code></td>
+<td><code>gpt-4o-mini</code></td>
+<td>Aug 29, 2024</td>
+</tr>
+<tr>
+<td><strong>Sep 13, 2024</strong></td>
+<td><span id="2023-11-06-chat-model-updates"><code>gpt-3.5-turbo-0613</code></span> <small class="deprecation-archive-price">Historical price $1.50 / 1M input tokens + $2.00 / 1M output tokens</small></td>
+<td><code>gpt-3.5-turbo</code></td>
+<td>Nov 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Sep 13, 2024</strong></td>
+<td><code>gpt-3.5-turbo-16k-0613</code> <small class="deprecation-archive-price">Historical price $3.00 / 1M input tokens + $4.00 / 1M output tokens</small></td>
+<td><code>gpt-3.5-turbo</code></td>
+<td>Nov 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Sep 13, 2024</strong></td>
+<td><code>gpt-3.5-turbo-0301</code> <small class="deprecation-archive-price">Historical price $15.00 / 1M input tokens + $20.00 / 1M output tokens</small></td>
+<td><code>gpt-3.5-turbo</code></td>
+<td>Jun 13, 2023</td>
+</tr>
+<tr>
+<td><strong>Jun 13, 2024</strong> <small class="deprecation-date-qualification">Earliest estimate</small></td>
+<td><span id="2023-06-13-updated-chat-models"><code>gpt-4-0314</code></span> <small class="deprecation-archive-price">Historical price $30.00 / 1M input tokens + $60.00 / 1M output tokens</small></td>
+<td><code>gpt-4o</code></td>
+<td>Jun 13, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="2023-08-22-fine-tunes-endpoint"><span id="fine-tunes-endpoint"><code>/v1/fine-tunes</code></span></span></td>
+<td><code>/v1/fine_tuning/jobs</code></td>
+<td>Aug 22, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="2023-07-06-gpt-and-embeddings"><span id="instructgpt-models"><code>text-ada-001</code></span></span> <small class="deprecation-archive-price">Historical price $0.40 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-babbage-001</code> <small class="deprecation-archive-price">Historical price $0.50 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-curie-001</code> <small class="deprecation-archive-price">Historical price $2.00 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-davinci-001</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-davinci-002</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-davinci-003</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="base-gpt-models"><code>ada</code></span> <small class="deprecation-archive-price">Historical price $0.40 / 1M tokens</small></td>
+<td><code>babbage-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>babbage</code> <small class="deprecation-archive-price">Historical price $0.50 / 1M tokens</small></td>
+<td><code>babbage-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>curie</code> <small class="deprecation-archive-price">Historical price $2.00 / 1M tokens</small></td>
+<td><code>davinci-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>davinci</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>davinci-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-davinci-002</code> (base GPT models)</td>
+<td><code>gpt-3.5-turbo-instruct</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="edit-models--endpoint"><code>text-davinci-edit-001</code></span></td>
+<td><code>gpt-4o</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-davinci-edit-001</code></td>
+<td><code>gpt-4o</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>/v1/edits</code></td>
+<td><code>/v1/chat/completions</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="fine-tuning-gpt-models">Fine-tuning on <code>ada</code></span> <small class="deprecation-archive-price">Training price $0.40 / 1M tokens. Usage price $1.60 / 1M tokens</small></td>
+<td><code>babbage-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td>Fine-tuning on <code>babbage</code> <small class="deprecation-archive-price">Training price $0.60 / 1M tokens. Usage price $2.40 / 1M tokens</small></td>
+<td><code>babbage-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td>Fine-tuning on <code>curie</code> <small class="deprecation-archive-price">Training price $3.00 / 1M tokens. Usage price $12.00 / 1M tokens</small></td>
+<td><code>davinci-002</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td>Fine-tuning on <code>davinci</code> <small class="deprecation-archive-price">Training price $30.00 / 1M tokens. Usage price $120.00 / 1K tokens</small></td>
+<td><code>davinci-002</code>, <code>gpt-3.5-turbo</code>, <code>gpt-4o</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><span id="first-generation-text-embedding-models"><code>text-similarity-ada-001</code></span> <small class="deprecation-archive-price">Historical price $4.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-ada-doc-001</code> <small class="deprecation-archive-price">Historical price $4.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-ada-query-001</code> <small class="deprecation-archive-price">Historical price $4.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-search-ada-code-001</code> <small class="deprecation-archive-price">Historical price $4.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-search-ada-text-001</code> <small class="deprecation-archive-price">Historical price $4.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-similarity-babbage-001</code> <small class="deprecation-archive-price">Historical price $5.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-babbage-doc-001</code> <small class="deprecation-archive-price">Historical price $5.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-babbage-query-001</code> <small class="deprecation-archive-price">Historical price $5.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-search-babbage-code-001</code> <small class="deprecation-archive-price">Historical price $5.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>code-search-babbage-text-001</code> <small class="deprecation-archive-price">Historical price $5.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-similarity-curie-001</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-curie-doc-001</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-curie-query-001</code> <small class="deprecation-archive-price">Historical price $20.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-similarity-davinci-001</code> <small class="deprecation-archive-price">Historical price $200.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-davinci-doc-001</code> <small class="deprecation-archive-price">Historical price $200.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Jan 4, 2024</strong></td>
+<td><code>text-search-davinci-query-001</code> <small class="deprecation-archive-price">Historical price $200.00 / 1M tokens</small></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Jul 6, 2023</td>
+</tr>
+<tr>
+<td><strong>Mar 23, 2023</strong></td>
+<td><span id="2023-03-20-codex-models"><code>code-davinci-002</code> (Codex models)</span></td>
+<td><code>gpt-4o</code></td>
+<td>Mar 20, 2023</td>
+</tr>
+<tr>
+<td><strong>Mar 23, 2023</strong></td>
+<td><code>code-davinci-001</code></td>
+<td><code>gpt-4o</code></td>
+<td>Mar 20, 2023</td>
+</tr>
+<tr>
+<td><strong>Mar 23, 2023</strong></td>
+<td><code>code-cushman-002</code></td>
+<td><code>gpt-4o</code></td>
+<td>Mar 20, 2023</td>
+</tr>
+<tr>
+<td><strong>Mar 23, 2023</strong></td>
+<td><code>code-cushman-001</code></td>
+<td><code>gpt-4o</code></td>
+<td>Mar 20, 2023</td>
+</tr>
+<tr>
+<td><strong>Dec 3, 2022</strong></td>
+<td><span id="2022-06-03-legacy-endpoints"><code>/v1/engines</code></span></td>
+<td><a href="https://platform.openai.com/docs/api-reference/models/list">/v1/models</a></td>
+<td>Jun 3, 2022</td>
+</tr>
+<tr>
+<td><strong>Dec 3, 2022</strong></td>
+<td><code>/v1/search</code></td>
+<td><a href="https://help.openai.com/en/articles/6272952-search-transition-guide">View transition guide</a></td>
+<td>Jun 3, 2022</td>
+</tr>
+<tr>
+<td><strong>Dec 3, 2022</strong></td>
+<td><code>/v1/classifications</code></td>
+<td><a href="https://help.openai.com/en/articles/6272941-classifications-transition-guide">View transition guide</a></td>
+<td>Jun 3, 2022</td>
+</tr>
+<tr>
+<td><strong>Dec 3, 2022</strong></td>
+<td><code>/v1/answers</code></td>
+<td><a href="https://help.openai.com/en/articles/6233728-answers-transition-guide">View transition guide</a></td>
+<td>Jun 3, 2022</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</astro-slot>
+</div>
+</div>
+</astro-island>
+</article>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
