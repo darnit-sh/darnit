@@ -309,6 +309,107 @@ describe("check tells OpenAI apart from look-alike clients", () => {
     expect(coverage.foreign).toBe(9);
   });
 
+  const call = 'await client.chat.completions.create({ model: "x", messages: [], max_tokens: 5 });';
+  const commentedImports = {
+    "groq.ts": `import {\n  // the client\n  Groq,\n} from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "groq.py":
+      'from groq import (\n    # the client\n    Groq,\n)\nclient = Groq()\nclient.chat.completions.create(model="x", messages=[], max_tokens=5)\n',
+    "default.ts": `import Groq from /* c:\\\\x */ "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "named.ts": `import { /* [x] */ Groq } from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "openai.ts": `import OpenAI /* from "groq-sdk" */ from "openai";\nconst client = new OpenAI();\n${call}\n`,
+  };
+
+  it("reads an import with a comment in it, so a look-alike stays left out and OpenAI stays reported", async () => {
+    const { hits, coverage } = await checkReport(await scratch(commentedImports));
+    expect(maxTokens(hits)).toEqual(["openai.ts:3"]);
+    expect(coverage.foreignAt).toEqual(["default.ts:3", "groq.py:6", "groq.ts:6", "named.ts:3"]);
+  });
+
+  // Each import as its tokens, then the name its client is built from.
+  const jsImports = (pkg: string, cls: string): [string, string][] => [
+    [`import ${cls} from "${pkg}" ;`, cls],
+    [`import { ${cls} , } from "${pkg}" ;`, cls],
+    [`import { ${cls} as C } from "${pkg}" ;`, "C"],
+    [`import * as sdk from "${pkg}" ;`, `sdk.${cls}`],
+    [`import type ${cls} from "${pkg}" ;`, cls],
+    [`import type { ${cls} } from "${pkg}" ;`, cls],
+    [`import { type ${cls} } from "${pkg}" ;`, cls],
+    [`import ${cls} , { Other } from "${pkg}" ;`, cls],
+    [`import { ${cls} } from "${pkg}/*/" ;`, cls],
+    [`import ${cls} = require ( "${pkg}" ) ;`, cls],
+    [`const ${cls} = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} } = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} : C } = require ( "${pkg}" ) ;`, "C"],
+    [`const ${cls} = require ( "${pkg}//x" ) . default ;`, cls],
+  ];
+  const pyImports = (pkg: string, cls: string): [string, string][] => [
+    [`from ${pkg} import ( ${cls} as C , )`, "C"],
+    [`from ${pkg} import ${cls} as C , Other`, "C"],
+    [`import os , ${pkg} as sdk`, `sdk.${cls}`],
+  ];
+
+  /**
+   * One file per import, spot and comment, from before the import's first token to after its last, each comment
+   * naming `other`, then a client built from the imported name with `options`, and a call on it.
+   */
+  function withComments(lang: "js" | "py", other: string, options: string, forms: [string, string][]) {
+    const files: Record<string, string> = {};
+    forms.forEach(([form, name], f) => {
+      const tokens = form.split(" ");
+      const [open, close] = [tokens.indexOf("("), tokens.indexOf(")")];
+      for (let at = 0; at <= tokens.length; at++) {
+        // Python takes a comment only at the end of a line, so inside brackets; a backslash line break goes anywhere.
+        const comments =
+          lang === "js"
+            ? [`/* } from "${other}"; */`, `// ) } from "${other}";\n`]
+            : [
+                ...(at === 0 || at === tokens.length || (open >= 0 && open < at && at <= close)
+                  ? [`# ) from ${other} import X as C "\n`]
+                  : []),
+                ...(at > 0 && at < tokens.length ? ["\\\n"] : []),
+              ];
+        comments.forEach((comment, c) => {
+          const statement = [...tokens.slice(0, at), comment, ...tokens.slice(at)].join(" ").replace(/\n /g, "\n");
+          files[`f${f}-${at}-${c}.${lang === "js" ? "ts" : "py"}`] =
+            lang === "js"
+              ? `${statement}\nconst client = new ${name}(${options});\n${call}\n`
+              : `${statement}\nclient = ${name}(${options})\nclient.chat.completions.create(model="x", max_tokens=5)\n`;
+        });
+      }
+    });
+    return files;
+  }
+
+  it("leaves out a look-alike imported with a comment anywhere in the import", async () => {
+    const files = {
+      ...withComments("js", "openai", "", jsImports("groq-sdk", "Groq")),
+      ...withComments("py", "openai", "", pyImports("groq", "Groq")),
+    };
+    const { hits, coverage } = await checkReport(await scratch(files));
+    expect(maxTokens(hits)).toEqual([]);
+    expect(coverage.foreign).toBe(Object.keys(files).length);
+  });
+
+  it("reads OpenAI imported with a comment anywhere in the import, so a local address it is given is noted", async () => {
+    const files = {
+      ...withComments("js", "groq-sdk", '{ baseURL: "http://localhost:11434/v1" }', jsImports("openai", "OpenAI")),
+      ...withComments("py", "groq", 'base_url="http://localhost:11434/v1"', pyImports("openai", "OpenAI")),
+    };
+    const { hits } = await checkReport(await scratch(files));
+    const local = (h: Hit) => h.local?.join(" or ") ?? "no address";
+    expect(
+      Object.fromEntries(hits.filter((h) => h.record.id.includes("max-tokens")).map((h) => [h.file, local(h)])),
+    ).toEqual(Object.fromEntries(Object.keys(files).map((f) => [f, "localhost:11434"])));
+  });
+
+  it("takes only a string written as require's own argument for the package", async () => {
+    const dir = await scratch({
+      "ternary.js": `const LLM = require(process.env.G ? "groq-sdk" : "openai");\nconst client = new LLM();\n${call}\n`,
+      "nested.js": `const LLM = require(pick("groq-sdk"));\nconst client = new LLM();\n${call}\n`,
+    });
+    expect(maxTokens(await check(dir))).toEqual(["nested.js:3", "ternary.js:3"]);
+  });
+
   it("follows the client declared in the nearest block, a require with .default, and Volcengine's host", async () => {
     const dir = await scratch({
       "blocks.ts": [
@@ -2219,6 +2320,17 @@ describe("check parses each file once", () => {
     expect(hits).toHaveLength(2);
     expect(read).toBeLessThan(1000);
   });
+
+  it("reads an import padded with thousands of comments without reading each comment", async () => {
+    const text = `import {${"/* c */\n".repeat(3000)}Groq } from "groq-sdk";\nconst client = new Groq();\nclient.chat.completions.create({ model: "x", max_tokens: 5 });\n`;
+    const node = SgNode.prototype as unknown as Record<"children" | "namedChildren" | "findAll", () => unknown[]>;
+    const spies = (["children", "namedChildren", "findAll"] as const).map((m) => vi.spyOn(node, m));
+    const { coverage } = await checkReport(await scratch({ "app.ts": text }));
+    const read = spies.flatMap((s) => s.mock.results).reduce((n, r) => n + (r.value as unknown[]).length, 0);
+    for (const spy of spies) spy.mockRestore();
+    expect(coverage.foreign).toBe(1);
+    expect(read).toBeLessThan(100);
+  });
 });
 
 /**
@@ -2359,6 +2471,34 @@ describe("check on a repository built to slow it down", () => {
       ].join("");
       // About as long as plain code; far longer when each call walked every import of the name.
       expect(await quickly("app.ts", text, 2)).toEqual([]);
+    },
+  );
+
+  // Comments cost less than plain code; each import a little more, as its names are read from the syntax tree.
+  it.each([
+    [
+      "an import with thousands of comments in it",
+      "app.ts",
+      `import {${'/* } from "openai"; */\n'.repeat(3000)}Groq } from "groq-sdk";\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      1,
+    ],
+    [
+      "a Python import with thousands of comments in it",
+      "app.py",
+      py(`from groq import (${"# ) from openai import OpenAI\n".repeat(3000)}Groq)\nclient = Groq()`),
+      1,
+    ],
+    [
+      "thousands of imports and requires with comments in them",
+      "app.js",
+      `${times(3000, (i) => `import { /* c */ G${i} /* c */ } from "groq-sdk";\nconst R${i} = require /* c */ ("groq-sdk");\n`)}const client = new G0();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      2.5,
+    ],
+  ])(
+    "leaves out the look-alike, quickly, on %s",
+    { timeout: 300_000, tags: ["cpu-time"] },
+    async (_, name, text, bound) => {
+      expect(maxTokens(await quickly(name, text, bound))).toEqual([]);
     },
   );
 

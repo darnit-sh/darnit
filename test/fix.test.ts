@@ -576,6 +576,21 @@ describe("fix never rewrites another provider's calls", () => {
     expect(summary).toContain("needs a human: a?::error::b.ts:5");
   });
 
+  it("reads imports with comments in them, so it rewrites only OpenAI's call", async () => {
+    const call = 'await client.chat.completions.create({ model: "llama-3.3-70b", messages: [], max_tokens: 5 });';
+    const dir = await repoWith({
+      "groq.ts": `import {\n  // the client\n  Groq,\n} from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+      "groq.py":
+        'from groq import (\n    # the client\n    Groq,\n)\nclient = Groq()\nclient.chat.completions.create(model="llama-3.3-70b", messages=[], max_tokens=5)\n',
+      "default.ts": `import Groq from /* c:\\\\x */ "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+      "named.ts": `import { /* [x] */ Groq } from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+      "openai.ts": `import OpenAI /* from "groq-sdk" */ from "openai";\nconst client = new OpenAI();\n${call}\n`,
+    });
+    const { stdout } = await darnit(dir, "fix", "--dry-run", "--no-test");
+    expect([...stdout.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1])).toEqual(["openai.ts"]);
+    expect(stdout).toContain(`+${call.replace("max_tokens", "max_completion_tokens")}\n`);
+  });
+
   it("rewrites clean files and hands the mixed file to a human", async () => {
     const dir = await repoWith({ "both.ts": MIXED_CLIENTS, "sdk.js": SDK_CALL });
     const result = await fix(dir, { noTest: true });
