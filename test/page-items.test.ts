@@ -263,4 +263,24 @@ describe("pageDisagreements and the corpus lists", () => {
     expect(pageDisagreements([record("zzq-one")], page, lists).join("\n")).toContain("may name zzq-one");
     expect(pageDisagreements([record("zzq-one")], page, { ...lists, notModels: new Set([unread]) })).toEqual([]);
   });
+
+  it("hides only the exact row a line names, and takes a line ahead of the saved rows as no problem", () => {
+    // The last row holds all of the one before it, so the line for that row is a part of this one.
+    const page = table([
+      ["2027-03-01", "zzq-one", "zzq-new"],
+      ["2027-03-01", "Models like zzq-one", "zzq-new"],
+      ["2027-03-01", "Models like zzq-one", "zzq-new too"],
+    ]);
+    const named = (...notModels: string[]) =>
+      pageDisagreements([record("zzq-one")], page, { ...lists, notModels: new Set(notModels) }).map(
+        (p) => /^table 1 row \d+/.exec(p)?.[0] ?? p,
+      );
+    const [first, second] = [page.rows[2]!.folded, page.rows[3]!.folded];
+    expect(named()).toEqual(["table 1 row 3", "table 1 row 4"]);
+    expect(named(first)).toEqual(["table 1 row 4"]);
+    expect(named(second, "newrow")).toEqual(["table 1 row 3"]);
+    // One letter more or less, a part of the row, or other letter case is another row.
+    for (const near of [`${first}x`, first.slice(1), first.slice(0, -1), first.toUpperCase(), "modelslikezzqone", ""])
+      expect(named(near), near).toEqual(["table 1 row 3", "table 1 row 4"]);
+  });
 });

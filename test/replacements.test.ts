@@ -939,6 +939,8 @@ describe("npm run replacements on a copy of the repository", () => {
   const run = promisify(execFile);
   const ROOT = fileURLToPath(new URL("../", import.meta.url));
   const PACK = "packs/openai/2026-06-11-gpt-5-and-o3-model-deprecations-shut-down";
+  // Inside each test's copy, never the committed corpus.
+  const NON_MODEL = join("corpus", "openai", "non-model-rows.txt");
   const SNAPSHOTS = [
     "gpt-5-2025-08-07",
     "gpt-5-mini-2025-08-07",
@@ -961,6 +963,8 @@ describe("npm run replacements on a copy of the repository", () => {
       "test/fixtures/deprecations.html",
     ])
       await cp(join(ROOT, f), join(dir, f), { recursive: true });
+    // The shipped list names rows newer than the fixture page, which the run would refuse.
+    await writeFile(join(dir, NON_MODEL), "");
     await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
     const script = (...flags: string[]) =>
       run(
@@ -1005,6 +1009,20 @@ describe("npm run replacements on a copy of the repository", () => {
       const both = await at.script("--check", "--write");
       expect(both.code).toBe(2);
       expect(both.out).toContain("usage: npm run replacements");
+    } finally {
+      await at.done();
+    }
+  });
+
+  it("fails on a non-model line the page given with --page lacks", { timeout: 60_000 }, async () => {
+    const at = await copy();
+    try {
+      await writeFile(at.file(NON_MODEL), "oldrow\n");
+      const out = await at.script();
+      expect(out.code).toBe(1);
+      expect(out.out).toContain(
+        "the known non-model table or row oldrow is no longer on the page; take it off the list",
+      );
     } finally {
       await at.done();
     }

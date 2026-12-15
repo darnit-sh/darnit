@@ -225,6 +225,13 @@ describe("npm run accounting and the deprecations page rows", () => {
     expect([noSpec.code, noList.code]).toEqual([1, 1]);
   });
 
+  it("passes with a non-model line for a row the saved rows do not hold yet", async () => {
+    const dir = await corpus(["zzq-two"], [record("zzq-two")], { [NON_MODEL]: "newrow\n" });
+    const { out, code } = await accounting(dir);
+    expect(out).not.toContain("newrow");
+    expect(code, out).toBe(0);
+  });
+
   it("checks a whole-row date's record as npm run replacements does, and stops when either list file is missing", async () => {
     const one = record("zzq-two");
     const js = one.detection.astGrepPatterns.js;
