@@ -77,7 +77,7 @@ describe("npm run knip", () => {
 
   it("fails on a new unused dependency in package.json", async () => {
     const dir = await copy();
-    await edit(join(dir, "package.json"), `"commander": "15.0.0",`, `"commander": "15.0.0",\n    "left-pad": "1.3.0",`);
+    await edit(join(dir, "package.json"), `"dependencies": {`, `"dependencies": {\n    "left-pad": "1.3.0",`);
     const r = run("unused", dir);
     expect(r.status).toBe(1);
     expect(r.out).toContain("not in scripts/allow/unused.tsv: dependencies\tpackage.json\tleft-pad");
