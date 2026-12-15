@@ -108,9 +108,18 @@ function detectedBy(records: readonly ChangeRecord[], vendor: string) {
 }
 
 /**
- * What npm run replacements --check finds between the records and the page, but for the shape of a record's files:
- * every problem wholeRows, replacementsFor and pageMismatches give, and each record whose fix.models is not what
- * replacementsFor gives it.
+ * The lines of non-model-rows.txt naming a table or row the saved rows hold. The weekly run saves no page until a
+ * person lists its new row, so a line may be ahead of the saved rows; that run refuses one the page itself lacks.
+ */
+function savedLines(notModels: ReadonlySet<string>, page: Page): Set<string> {
+  const saved = new Set([...page.tables, ...page.rows].map((r) => r.folded));
+  return new Set([...notModels].filter((line) => saved.has(line)));
+}
+
+/**
+ * What npm run replacements --check finds between the records and the saved rows, but for the shape of a record's
+ * files and a non-model line ahead of those rows: every problem wholeRows, replacementsFor and pageMismatches give,
+ * and each record whose fix.models is not what replacementsFor gives it.
  */
 export function pageDisagreements(
   records: readonly ChangeRecord[],
@@ -118,7 +127,7 @@ export function pageDisagreements(
   lists: { known: ReadonlySet<string>; notModels: ReadonlySet<string>; wholeDates: ReadonlySet<string> },
 ): string[] {
   const { whole, records: checked } = wholeRowRecords(records, page, lists.wholeDates);
-  const { models, problems } = replacementsFor(checked, page, lists.known, lists.notModels);
+  const { models, problems } = replacementsFor(checked, page, lists.known, savedLines(lists.notModels, page));
   const fixes = records.filter((r) => models.has(r.id) && !isDeepStrictEqual(r.fix?.models, models.get(r.id)));
   return [
     ...whole.problems,

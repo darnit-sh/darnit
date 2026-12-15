@@ -225,6 +225,21 @@ describe("npm run corpus on a page whose rows it cannot save", () => {
     }
   });
 
+  it("stops on a non-model line the page lacks, and saves nothing", async () => {
+    const at = await corpusRoot();
+    try {
+      await writeFile(join(at.rows, "../non-model-rows.txt"), "oldrow\n");
+      const out = await at.run(200, await FIXTURE);
+      expect(out.code).toBe(1);
+      expect(out.out).toContain(
+        "the known non-model table or row oldrow is no longer on the page; take it off the list",
+      );
+      expect(out.saved).toBeUndefined();
+    } finally {
+      await at.done();
+    }
+  });
+
   it("stops with the cause named, not a stack trace, and saves nothing", async () => {
     const at = await corpusRoot();
     try {

@@ -2,4 +2,9 @@
 # npm run replacements fails on any table it cannot read as a person would, and on any row holding a detected model's
 # letters and digits that it did not read from that row, so a newer row never hides a model behind an older one. Each
 # line here is one such table or row, exactly as the run prints it folded: letters and digits only, lower case. A
-# line no table or row on the page matches any more fails the run too, until it is taken off.
+# line no table or row on the page matches any more fails the run too, until it is taken off. npm run accounting
+# reads the rows the weekly run saved, so it takes a line ahead of them.
+
+# From 2027-01-11 GPT-5.2, GPT-5.4 and GPT-5.4 mini lose service_tier fast and priority with EU data residency. The
+# models stay. No change record detects this yet.
+jan112027gpt52gpt54andgpt54miniwitheudataresidencyandservicetierfastorprioritydeprecatedthesamemodelswitheudataresidencyandstandardprocessingservicetierdefaultorthegpt62modelfamilynov182026
