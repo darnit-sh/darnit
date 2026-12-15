@@ -76,7 +76,7 @@ jobs:
           printf "Rule from base's scripts/check-refactor.sh\n\n" | tee -a "$GITHUB_STEP_SUMMARY"
           sh "$RUNNER_TEMP/scripts/check-refactor.sh" "$BASE" "$HEAD"
       - if: steps.table.outputs.base-tests == 'true' || steps.table.outputs.style == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -164,7 +164,7 @@ jobs:
           printf 'Rule from %s\n\n' "$copy" | tee -a "$GITHUB_STEP_SUMMARY"
           sh "$RUNNER_TEMP/scripts/check-proof.sh" "$BASE" "$HEAD"
       - if: steps.table.outputs.run == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
