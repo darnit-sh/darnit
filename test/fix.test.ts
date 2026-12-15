@@ -784,20 +784,16 @@ client.chat.completions.create(model="o1", max_tokens  # cap
     });
   });
 
-  it(
-    "compares comments in time near a parse, on a file made of comments",
-    { timeout: 60_000, tags: ["cpu-time"] },
-    async () => {
-      const source = `${"// note\nconst a = { max_tokens: /* x */ 1 }; /* y */\n".repeat(40_000)}`;
-      const after = source.replaceAll("max_tokens", "max_completion_tokens");
-      const parsing = await cpuTime(() => parseCode(Lang.JavaScript, source), 3);
-      expect(await cpuTime(() => expect(keepsComments("big.js", source, after)).toBe(true), 3)).toBeLessThan(
-        6 * parsing + 500,
-      );
-      expect(keepsComments("big.js", source, after.replace("/* y */\n", "\n"))).toBe(false);
-      expect(keepsComments("big.txt", source, source)).toBe(false);
-    },
-  );
+  it("compares comments in time near a parse, on a file made of comments", { tags: ["cpu-time"] }, async () => {
+    const source = `${"// note\nconst a = { max_tokens: /* x */ 1 }; /* y */\n".repeat(40_000)}`;
+    const after = source.replaceAll("max_tokens", "max_completion_tokens");
+    const parsing = await cpuTime(() => parseCode(Lang.JavaScript, source), 3);
+    expect(await cpuTime(() => expect(keepsComments("big.js", source, after)).toBe(true), 3)).toBeLessThan(
+      6 * parsing + 500,
+    );
+    expect(keepsComments("big.js", source, after.replace("/* y */\n", "\n"))).toBe(false);
+    expect(keepsComments("big.txt", source, source)).toBe(false);
+  });
 
   it("does not list leftovers under a partial rewrite that was put back", async () => {
     const dir = await repoWith({ "client.js": RAW_FETCH, "sdk.js": SDK_CALL });

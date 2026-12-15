@@ -1722,27 +1722,23 @@ describe("model names set as values", () => {
     expect(["src/latest.py", "contest.py", "testing.ts", "src/attest/a.py"].filter(isTestPath)).toEqual([]);
   });
 
-  it(
-    "takes about as long with tokenizer calls in the file as without",
-    { timeout: 60_000, tags: ["cpu-time"] },
-    async () => {
-      const grammar = grammarFor("app.py")!.grammar;
-      // Both files hold the same calls and both get the tokenizer pass, so a healthy run is about 1x. CPU
-      // time on shared runners still varies by up to half, so the bound is loose: checking every tokenizer
-      // for each value is about 5x here. The search itself is counted step by step in the next test.
-      const time = (call: string, runs?: number, budget?: number) => {
-        const source = `count_tokens(x)\n${`${call}(x)\nmodel = "gpt-4"\n`.repeat(120_000)}`;
-        return cpuTime(
-          () => expect(findModelValues("app.py", source, grammar, new Set(["gpt-4"]))).toHaveLength(120_000),
-          runs,
-          budget,
-        );
-      };
-      const bound = 2.5 * (await time("count_things"));
-      // A second run only when the first lands over the bound, as each run takes seconds.
-      expect(await time("count_tokens", 2, bound)).toBeLessThan(bound);
-    },
-  );
+  it("takes about as long with tokenizer calls in the file as without", { tags: ["cpu-time"] }, async () => {
+    const grammar = grammarFor("app.py")!.grammar;
+    // Both files hold the same calls and both get the tokenizer pass, so a healthy run is about 1x. CPU
+    // time on shared runners still varies by up to half, so the bound is loose: checking every tokenizer
+    // for each value is about 5x here. The search itself is counted step by step in the next test.
+    const time = (call: string, runs?: number, budget?: number) => {
+      const source = `count_tokens(x)\n${`${call}(x)\nmodel = "gpt-4"\n`.repeat(120_000)}`;
+      return cpuTime(
+        () => expect(findModelValues("app.py", source, grammar, new Set(["gpt-4"]))).toHaveLength(120_000),
+        runs,
+        budget,
+      );
+    };
+    const bound = 2.5 * (await time("count_things"));
+    // A second run only when the first lands over the bound, as each run takes seconds.
+    expect(await time("count_tokens", 2, bound)).toBeLessThan(bound);
+  });
 
   it("finds the range around a value in a few steps however many ranges there are", () => {
     const ranges = Array.from({ length: 2000 }, (_, i) => ({ start: 10 * i, end: 10 * i + 5 }));
@@ -1760,7 +1756,7 @@ describe("model names set as values", () => {
     expect(reads).toBeLessThan(2 * 2000 * 50);
   });
 
-  it("reads long call chains in linear time", { timeout: 60_000, tags: ["cpu-time"] }, async () => {
+  it("reads long call chains in linear time", { tags: ["cpu-time"] }, async () => {
     for (const [file, link] of ["app.py", "app.ts"].flatMap((f) =>
       [".a()", ".token", ".token()"].map((l) => [f, l] as const),
     )) {
@@ -1768,28 +1764,24 @@ describe("model names set as values", () => {
     }
   });
 
-  it(
-    "reads calls with many arguments about as fast as parsing them",
-    { timeout: 60_000, tags: ["cpu-time"] },
-    async () => {
-      const cases = [
-        ["app.ts", '"gpt-4", '],
-        ["app.py", '"gpt-4", '],
-        ["app.py", 'default="gpt-4", '],
-        ["app.ts", '{ default: "gpt-4" }, '],
-      ] as const;
-      for (const [file, arg] of cases) {
-        const grammar = grammarFor(file)!.grammar;
-        const source = `f("model", ${arg.repeat(2000)})\n`;
-        const parsing = await cpuTime(() => parse(grammar, source), 3);
-        expect(await cpuTime(() => findModelValues(file, source, grammar, new Set(["gpt-4"])), 3)).toBeLessThan(
-          10 * parsing + 500,
-        );
-      }
-    },
-  );
+  it("reads calls with many arguments about as fast as parsing them", { tags: ["cpu-time"] }, async () => {
+    const cases = [
+      ["app.ts", '"gpt-4", '],
+      ["app.py", '"gpt-4", '],
+      ["app.py", 'default="gpt-4", '],
+      ["app.ts", '{ default: "gpt-4" }, '],
+    ] as const;
+    for (const [file, arg] of cases) {
+      const grammar = grammarFor(file)!.grammar;
+      const source = `f("model", ${arg.repeat(2000)})\n`;
+      const parsing = await cpuTime(() => parse(grammar, source), 3);
+      expect(await cpuTime(() => findModelValues(file, source, grammar, new Set(["gpt-4"])), 3)).toBeLessThan(
+        10 * parsing + 500,
+      );
+    }
+  });
 
-  it("reads long names, long lines and deep code in linear time", { timeout: 60_000, tags: ["cpu-time"] }, async () => {
+  it("reads long names, long lines and deep code in linear time", { tags: ["cpu-time"] }, async () => {
     const defaults = (n: number) => 'default="gpt-4", '.repeat(5000 * n);
     const cases = [
       ["app.py", (n: number) => `${"a.".repeat(50_000 * n)}model = f(${defaults(n)})\n`],
@@ -2313,13 +2305,13 @@ describe("check on a repository built to slow it down", () => {
       20,
       3.5,
     ],
-  ])("finishes quickly on %s", { timeout: 300_000, tags: ["cpu-time"] }, async (_, name, text, count, bound) => {
+  ])("finishes quickly on %s", { tags: ["cpu-time"] }, async (_, name, text, count, bound) => {
     expect(maxTokens(await quickly(name, text, bound))).toHaveLength(count);
   });
 
   it(
     "checks thousands of realtime class calls, and as many on a look-alike class, within a CPU budget",
-    { timeout: 60_000, tags: ["cpu-time"] },
+    { tags: ["cpu-time"] },
     async () => {
       const create = (cls: string, client: string) =>
         `${cls}.create(${client}, { model: "gpt-4o-realtime-preview-2024-10-01" });\n`;
@@ -2337,7 +2329,7 @@ describe("check on a repository built to slow it down", () => {
 
   it(
     "checks thousands of models written as template strings, and as many with code in them, within a CPU and memory budget",
-    { timeout: 60_000, tags: ["cpu-time"] },
+    { tags: ["cpu-time"] },
     async () => {
       const text = `import OpenAI from "openai";\nconst c = new OpenAI();\n${times(3000, (i) => `c.chat.completions.create({ model: o.model ?? \`gpt-4\` });\nc.chat.completions.create({ model: \`gpt-4\${s${i}}\` });\n`)}`;
       const dir = await scratch({ "app.ts": text });
@@ -2351,7 +2343,7 @@ describe("check on a repository built to slow it down", () => {
 
   it(
     "checks a class name imported from thousands of packages, with as many calls, within a CPU budget",
-    { timeout: 60_000, tags: ["cpu-time"] },
+    { tags: ["cpu-time"] },
     async () => {
       const text = [
         times(16000, (i) => `import { OpenAIRealtimeWS } from "pkg${i}/realtime/ws";\n`),
@@ -2391,7 +2383,7 @@ describe("check on a repository built to slow it down", () => {
       2000,
       8,
     ],
-  ])("finishes quickly on %s", { timeout: 300_000, tags: ["cpu-time"] }, async (_, name, text, count, bound) => {
+  ])("finishes quickly on %s", { tags: ["cpu-time"] }, async (_, name, text, count, bound) => {
     expect(maxTokens(await quickly(name, text, bound))).toHaveLength(count);
   });
 
@@ -2458,7 +2450,7 @@ describe("check on a repository built to slow it down", () => {
 
   it.each(["app.js", "app.py", "App.kt"])(
     "finds strings and comments in a crafted 10 MB %s in linear time",
-    { timeout: 60_000, tags: ["cpu-time"] },
+    { tags: ["cpu-time"] },
     async (file) => {
       const names = new Set(["o1", "gpt-4"]);
       for (const unit of ["\"o1 '\\\n", "/*o1\n", "'''o1\\\n", '\\\\"o1"\n', '`o1 #o1 """\n', "o1 o1\n"]) {
@@ -2520,7 +2512,7 @@ describe("check on a file built to overflow the stack", () => {
 
   it.each([3000, 100_000])(
     "finds the call site in a URL built from %i concatenations within a CPU budget",
-    { timeout: 60_000, tags: ["cpu-time"] },
+    { tags: ["cpu-time"] },
     async (n) => {
       const files = deep(n);
       const dir = await scratch(files);
@@ -2572,17 +2564,13 @@ describe("check on a file built to overflow the stack", () => {
       `export const r = ${`fetch(${U} + `.repeat(6000)}"x"${", { max_tokens: 5 })".repeat(6000)};\n`,
       6000,
     ],
-  ])(
-    "checks %s within a CPU and memory budget",
-    { timeout: 120_000, tags: ["cpu-time"] },
-    async (_, name, text, count) => {
-      const dir = await scratch({ [name]: text, "small.js": "export const x = 1;\n" });
-      let hits: Hit[] = [];
-      expect(await cpuTime(async () => ({ hits } = await checkReport(dir)), 3, 3000)).toBeLessThan(3000);
-      expect(maxTokens(hits)).toHaveLength(count);
-      if (process.platform === "linux") expect(peakOf(dir).peak).toBeLessThan(400);
-    },
-  );
+  ])("checks %s within a CPU and memory budget", { tags: ["cpu-time"] }, async (_, name, text, count) => {
+    const dir = await scratch({ [name]: text, "small.js": "export const x = 1;\n" });
+    let hits: Hit[] = [];
+    expect(await cpuTime(async () => ({ hits } = await checkReport(dir)), 3, 3000)).toBeLessThan(3000);
+    expect(maxTokens(hits)).toHaveLength(count);
+    if (process.platform === "linux") expect(peakOf(dir).peak).toBeLessThan(400);
+  });
 
   it("reads the address of a URL longer than 2,048 characters from its start", async () => {
     const call = (host: string) =>
