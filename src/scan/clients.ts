@@ -1,5 +1,6 @@
 import { kind as kindId, type SgNode } from "@ast-grep/napi";
 import type { Grammar } from "./astgrep.js";
+import { importsOf, requireCall } from "./imports.js";
 
 /**
  * How to tell a vendor's own client from a look-alike. `packages` and `hosts` are the vendor's;
@@ -57,15 +58,6 @@ export const stringText = (node: SgNode): string | undefined =>
     ? /^[fFrRbBuU]*(["'`]{1,3})([\s\S]*?)\1$/.exec(node.text())?.[2]
     : undefined;
 
-/** "openai/resources" → "openai", "@scope/pkg/x" → "@scope/pkg"; a dot is part of an npm name ("lodash.debounce"). */
-const jsPackage = (pkg: string) =>
-  pkg
-    .split("/")
-    .slice(0, pkg.startsWith("@") ? 2 : 1)
-    .join("/");
-/** "openai.resources" → "openai", "cerebras.cloud.sdk" → "cerebras". */
-const pyPackage = (module: string) => module.split(".")[0]!;
-
 export const FUNCTIONS = new Set([
   "function_declaration",
   "function_expression",
@@ -117,55 +109,6 @@ type FileIndex = {
   globals: Map<string, { homes: Map<SgNode, Assignment[]>; total: number }>;
 };
 
-/**
- * Local name → the root of every package it is imported from, read from import statements only (never comments or strings).
- * Each text is one whole statement of any size, so every pattern is anchored at its start and runs in
- * time proportional to the text.
- */
-function importsOf(statements: readonly string[]): Map<string, Set<string>> {
-  const names = new Map<string, Set<string>>();
-  const add = (name: string, pkg: string) => {
-    if (!name.trim()) return;
-    const set = names.get(name.trim()) ?? new Set<string>();
-    set.add(pkg);
-    names.set(name.trim(), set);
-  };
-  for (const text of statements) {
-    const esm = /^import\s+(?=\S)([^;'"]*?[^;'"\s])\s+from\s+["']([^"']+)["']/.exec(text);
-    if (esm) {
-      const [clause, pkg] = [esm[1]!.replace(/^type\s+/, ""), jsPackage(esm[2]!)];
-      const ns = /\*\s+as\s+([\w$]+)/.exec(clause);
-      if (ns) add(ns[1]!, pkg);
-      const def = /^\s*([\w$]+)/.exec(clause);
-      if (def && !/^\s*[{*]/.test(clause)) add(def[1]!, pkg);
-      for (const part of /\{([^{}]*)\}/.exec(clause)?.[1]?.split(",") ?? []) {
-        const alias = /^(?:type\s+)?([\w$]+)(?:\s+as\s+([\w$]+))?/.exec(part.trim());
-        if (alias) add(alias[2] ?? alias[1]!, pkg);
-      }
-    }
-    const req = /^([^=;]*?[^=;\s])\s*=\s*require\(\s*["']([^"']+)["']\s*\)/.exec(text);
-    if (req) {
-      const [target, pkg] = [req[1]!.replace(/^\s*(?:const|let|var|import)\s+/, "").trim(), jsPackage(req[2]!)];
-      const destructured = /^\{([^}]*)\}$/.exec(target);
-      if (!destructured) add(target, pkg);
-      for (const part of destructured?.[1]!.split(",") ?? []) {
-        const alias = /([\w$]+)\s*(?::\s*([\w$]+))?/.exec(part.trim());
-        if (alias) add(alias[2] ?? alias[1]!, pkg);
-      }
-    }
-    const from = /^from\s+([\w.]+)\s+import\s+(?:\(([^)]*)\)|(?!\([^)]*\))([^\n]+))/.exec(text);
-    for (const part of from ? (from[2] ?? from[3]!).split(",") : []) {
-      const alias = /^([\w]+)(?:\s+as\s+([\w]+))?/.exec(part.trim());
-      if (alias) add(alias[2] ?? alias[1]!, pyPackage(from![1]!));
-    }
-    for (const part of /^import\s([\w.,\s]+)$/.exec(text.trimEnd())?.[1]!.split(",") ?? []) {
-      const alias = /^([\w.]+)(?:\s+as\s+(\w+))?$/.exec(part.trim());
-      if (alias) add(alias[2] ?? pyPackage(alias[1]!), pyPackage(alias[1]!));
-    }
-  }
-  return names;
-}
-
 // A placeholder such as `client = null` is not a client. Only a short value is read.
 const isPlaceholder = (value: SgNode) =>
   value.range().end.index - value.range().start.index <= 9 && /^(null|undefined|None)$/.test(value.text());
@@ -199,7 +142,7 @@ function indexOf(root: SgNode, grammar: Grammar): FileIndex {
     groups.set(a.target, byHome);
   };
   const calls = new Map<number, Context>();
-  const importTexts: string[] = [];
+  const importNodes: SgNode[] = [];
   const open: { end: number; inner: Context }[] = [];
   // A kind the grammar lacks is an error in a rule, so only the grammar's own are asked for.
   const kinds = INDEXED.filter((kind) => kindId(grammar, kind) !== 0);
@@ -208,13 +151,12 @@ function indexOf(root: SgNode, grammar: Grammar): FileIndex {
     while (open.length > 0 && open.at(-1)!.end <= start.index) open.pop();
     const up = open.at(-1)?.inner ?? {};
     const kind = String(node.kind());
-    if (IMPORTS.has(kind)) importTexts.push(node.text());
+    if (IMPORTS.has(kind)) importNodes.push(node);
     if (ASSIGNMENTS.has(kind)) {
       const target = (node.field("name") ?? node.field("left") ?? node.field("property"))?.text();
       const value = node.field("value") ?? node.field("right");
       if (target && value) {
-        if ((value.is("call_expression") || value.is("member_expression")) && /^require\s*\(/.test(value.text()))
-          importTexts.push(node.text());
+        if (requireCall(value)) importNodes.push(node);
         // A Python class-body assignment is a class attribute: reached as self.x, not as a bare name.
         const field = FIELDS.has(kind) || (kind === "assignment" && up.cls !== undefined && up.fn === undefined);
         const blockScoped = kind === "variable_declarator" && up.parent?.is("lexical_declaration") === true;
@@ -239,7 +181,7 @@ function indexOf(root: SgNode, grammar: Grammar): FileIndex {
     };
     open.push({ end: end.index, inner });
   }
-  index = { imports: importsOf(importTexts), scoped, classed, calls, globals: new Map() };
+  index = { imports: importsOf(importNodes, grammar), scoped, classed, calls, globals: new Map() };
   indexes.set(root, index);
   return index;
 }

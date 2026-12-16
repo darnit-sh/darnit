@@ -309,6 +309,131 @@ describe("check tells OpenAI apart from look-alike clients", () => {
     expect(coverage.foreign).toBe(9);
   });
 
+  const call = 'await client.chat.completions.create({ model: "x", messages: [], max_tokens: 5 });';
+  const commentedImports = {
+    "groq.ts": `import {\n  // the client\n  Groq,\n} from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "groq.py":
+      'from groq import (\n    # the client\n    Groq,\n)\nclient = Groq()\nclient.chat.completions.create(model="x", messages=[], max_tokens=5)\n',
+    "default.ts": `import Groq from /* c:\\\\x */ "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "named.ts": `import { /* [x] */ Groq } from "groq-sdk";\nconst client = new Groq();\n${call}\n`,
+    "openai.ts": `import OpenAI /* from "groq-sdk" */ from "openai";\nconst client = new OpenAI();\n${call}\n`,
+  };
+
+  it("reads an import with a comment in it, so a look-alike stays left out and OpenAI stays reported", async () => {
+    const { hits, coverage } = await checkReport(await scratch(commentedImports));
+    expect(maxTokens(hits)).toEqual(["openai.ts:3"]);
+    expect(coverage.foreignAt).toEqual(["default.ts:3", "groq.py:6", "groq.ts:6", "named.ts:3"]);
+  });
+
+  // Each import as its tokens, then the name its client is built from.
+  const jsImports = (pkg: string, cls: string): [string, string][] => [
+    [`import ${cls} from "${pkg}" ;`, cls],
+    [`import { ${cls} , } from "${pkg}" ;`, cls],
+    [`import { ${cls} as C } from "${pkg}" ;`, "C"],
+    [`import * as sdk from "${pkg}" ;`, `sdk.${cls}`],
+    [`import type ${cls} from "${pkg}" ;`, cls],
+    [`import type { ${cls} } from "${pkg}" ;`, cls],
+    [`import { type ${cls} } from "${pkg}" ;`, cls],
+    [`import ${cls} , { Other } from "${pkg}" ;`, cls],
+    [`import { ${cls} } from "${pkg}/*/" ;`, cls],
+    [`import ${cls} = require ( "${pkg}" ) ;`, cls],
+    [`const ${cls} = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} } = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} : C } = require ( "${pkg}" ) ;`, "C"],
+    [`const { ${cls} = D } = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} : C = D } = require ( "${pkg}" ) ;`, "C"],
+    [`const { ... sdk } = require ( "${pkg}" ) ;`, `sdk.${cls}`],
+    [`const ${cls} = require ( "${pkg}//x" ) . default ;`, cls],
+  ];
+  const pyImports = (pkg: string, cls: string): [string, string][] => [
+    [`from ${pkg} import ( ${cls} as C , )`, "C"],
+    [`from ${pkg} import ${cls} as C , Other`, "C"],
+    [`import os , ${pkg} as sdk`, `sdk.${cls}`],
+  ];
+
+  /**
+   * One file per import, spot and comment, from before the import's first token to after its last, each comment
+   * naming `other`, then a client built from the imported name with `options`, and a call on it.
+   */
+  function withComments(lang: "js" | "py", other: string, options: string, forms: [string, string][]) {
+    const files: Record<string, string> = {};
+    forms.forEach(([form, name], f) => {
+      const tokens = form.split(" ");
+      const [open, close] = [tokens.indexOf("("), tokens.indexOf(")")];
+      for (let at = 0; at <= tokens.length; at++) {
+        // Python takes a comment only at the end of a line, so inside brackets; a backslash line break goes anywhere.
+        const comments =
+          lang === "js"
+            ? [`/* } from "${other}"; */`, `// ) } from "${other}";\n`]
+            : [
+                ...(at === 0 || at === tokens.length || (open >= 0 && open < at && at <= close)
+                  ? [`# ) from ${other} import X as C "\n`]
+                  : []),
+                ...(at > 0 && at < tokens.length ? ["\\\n"] : []),
+              ];
+        comments.forEach((comment, c) => {
+          const statement = [...tokens.slice(0, at), comment, ...tokens.slice(at)].join(" ").replace(/\n /g, "\n");
+          files[`f${f}-${at}-${c}.${lang === "js" ? "ts" : "py"}`] =
+            lang === "js"
+              ? `${statement}\nconst client = new ${name}(${options});\n${call}\n`
+              : `${statement}\nclient = ${name}(${options})\nclient.chat.completions.create(model="x", max_tokens=5)\n`;
+        });
+      }
+    });
+    return files;
+  }
+
+  it("leaves out a look-alike imported with a comment anywhere in the import", async () => {
+    const files = {
+      ...withComments("js", "openai", "", jsImports("groq-sdk", "Groq")),
+      ...withComments("py", "openai", "", pyImports("groq", "Groq")),
+    };
+    const { hits, coverage } = await checkReport(await scratch(files));
+    expect(maxTokens(hits)).toEqual([]);
+    expect(coverage.foreign).toBe(Object.keys(files).length);
+  });
+
+  it("reads OpenAI imported with a comment anywhere in the import, so a local address it is given is noted", async () => {
+    const files = {
+      ...withComments("js", "groq-sdk", '{ baseURL: "http://localhost:11434/v1" }', jsImports("openai", "OpenAI")),
+      ...withComments("py", "groq", 'base_url="http://localhost:11434/v1"', pyImports("openai", "OpenAI")),
+    };
+    const { hits } = await checkReport(await scratch(files));
+    const local = (h: Hit) => h.local?.join(" or ") ?? "no address";
+    expect(
+      Object.fromEntries(hits.filter((h) => h.record.id.includes("max-tokens")).map((h) => [h.file, local(h)])),
+    ).toEqual(Object.fromEntries(Object.keys(files).map((f) => [f, "localhost:11434"])));
+  });
+
+  it("takes only a string written as require's own argument for the package", async () => {
+    const dir = await scratch({
+      "ternary.js": `const LLM = require(process.env.G ? "groq-sdk" : "openai");\nconst client = new LLM();\n${call}\n`,
+      "nested.js": `const LLM = require(pick("groq-sdk"));\nconst client = new LLM();\n${call}\n`,
+    });
+    expect(maxTokens(await check(dir))).toEqual(["nested.js:3", "ternary.js:3"]);
+  });
+
+  it("reads the names an import binds itself, not those in code nested in it", async () => {
+    const dir = await scratch({
+      "default.ts": `const { helper = ({ OpenAI }) => OpenAI } = require("groq-sdk");\nconst client = new OpenAI();\n${call}\n`,
+      "attribute.ts": `import "openai" with { type: () => { import Groq from "groq-sdk"; } };\nconst client = new Groq();\n${call}\n`,
+      "required.ts": `import OpenAI from "openai" with { type: () => { import G = require("groq-sdk"); } };\nconst client = new G();\n${call}\n`,
+    });
+    const { hits, coverage } = await checkReport(dir);
+    expect(maxTokens(hits)).toEqual(["default.ts:3"]);
+    expect(coverage.foreignAt).toEqual(["attribute.ts:3", "required.ts:3"]);
+  });
+
+  it("takes `<!--` and `-->` at the start of a line as a comment, as a script does", async () => {
+    const dir = await scratch({
+      "argument.js": `const Groq = require(\n<!-- "openai"\n"groq-sdk");\nconst client = new Groq();\n${call}\n`,
+      "rest.js": `const { ...\n--> x\nsdk } = require("groq-sdk");\nconst client = new sdk.Groq();\n${call}\n`,
+    });
+    const { hits, coverage } = await checkReport(dir);
+    expect(maxTokens(hits)).toEqual([]);
+    expect(coverage.foreignAt).toEqual(["argument.js:5", "rest.js:5"]);
+  });
+
   it("follows the client declared in the nearest block, a require with .default, and Volcengine's host", async () => {
     const dir = await scratch({
       "blocks.ts": [
@@ -2211,6 +2336,39 @@ describe("check parses each file once", () => {
     expect(hits).toHaveLength(2);
     expect(read).toBeLessThan(1000);
   });
+
+  it("reads an import padded with thousands of comments without reading each comment", async () => {
+    const text = `import {${"/* c */\n".repeat(3000)}Groq } from "groq-sdk";\nconst client = new Groq();\nclient.chat.completions.create({ model: "x", max_tokens: 5 });\n`;
+    const node = SgNode.prototype as unknown as Record<"children" | "namedChildren" | "findAll", () => unknown[]>;
+    const spies = (["children", "namedChildren", "findAll"] as const).map((m) => vi.spyOn(node, m));
+    const { coverage } = await checkReport(await scratch({ "app.ts": text }));
+    const read = spies.flatMap((s) => s.mock.results).reduce((n, r) => n + (r.value as unknown[]).length, 0);
+    for (const spy of spies) spy.mockRestore();
+    expect(coverage.foreign).toBe(1);
+    expect(read).toBeLessThan(100);
+  });
+
+  it("reads imports and requires with thousands of comments between their own parts without reading each comment", async () => {
+    const create = (client: string) => `${client}.chat.completions.create({ model: "x", max_tokens: 5 });\n`;
+    const code = (pad: string) =>
+      [
+        `import ${pad}Groq ${pad}from "groq-sdk";\nconst a = new Groq();\n${create("a")}`,
+        `const { ${pad}G } = require(${pad}"groq-sdk");\nconst b = new G();\n${create("b")}`,
+        `const { ...${pad}sdk } = require("groq-sdk");\nconst c = new sdk.Groq();\n${create("c")}`,
+      ].join("");
+    const node = SgNode.prototype as unknown as Record<"children" | "namedChildren" | "findAll", () => unknown[]>;
+    const read = async (text: string) => {
+      const spies = (["children", "namedChildren", "findAll"] as const).map((m) => vi.spyOn(node, m));
+      const { coverage } = await checkReport(await scratch({ "app.js": text }));
+      const nodes = spies.flatMap((s) => s.mock.results).reduce((n, r) => n + (r.value as unknown[]).length, 0);
+      for (const spy of spies) spy.mockRestore();
+      return { nodes, foreign: coverage.foreign };
+    };
+    const plain = await read(code(""));
+    expect(plain.foreign).toBe(3);
+    expect(plain.nodes).toBeGreaterThan(0);
+    expect(await read(code("/* c */\n".repeat(3000)))).toEqual(plain);
+  });
 });
 
 /**
@@ -2265,6 +2423,9 @@ describe("check on a repository built to slow it down", () => {
   });
 
   const times = (n: number, line: (i: number) => string) => Array.from({ length: n }, (_, i) => line(i)).join("");
+  /** `level` wrapped around `inner` n times, the outermost last. */
+  const nest = (n: number, level: (inner: string, i: number) => string, inner: string) =>
+    Array.from({ length: n }, (_, i) => i).reduce(level, inner);
   const call = 'client.chat.completions.create(model="x", max_tokens=5)\n';
 
   // Each takes 8 seconds or more when tracing reads every assignment for every call: hundreds of times plain code, and
@@ -2353,6 +2514,49 @@ describe("check on a repository built to slow it down", () => {
       expect(await quickly("app.ts", text, 2)).toEqual([]);
     },
   );
+
+  // Comments cost less than plain code; each import a little more, as its names are read from the syntax tree. Imports
+  // nested in each other cost about what code of their size does; reading each one's nested code made it 30 to 70 times.
+  it.each([
+    [
+      "an import with thousands of comments in it",
+      "app.ts",
+      `import {${'/* } from "openai"; */\n'.repeat(3000)}Groq } from "groq-sdk";\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      1,
+    ],
+    [
+      "a Python import with thousands of comments in it",
+      "app.py",
+      py(`from groq import (${"# ) from openai import OpenAI\n".repeat(3000)}Groq)\nclient = Groq()`),
+      1,
+    ],
+    [
+      "thousands of imports and requires with comments in them",
+      "app.js",
+      `${times(3000, (i) => `import { /* c */ G${i} /* c */ } from "groq-sdk";\nconst R${i} = require /* c */ ("groq-sdk");\n`)}const client = new G0();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      2.5,
+    ],
+    [
+      "thousands of requires, each in a default value of the one around it",
+      "app.ts",
+      `${nest(2000, (inner, i) => `{ const { a${i} = () => ${inner} } = require("groq-sdk"); }`, "0")}\nconst client = new a0();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      5,
+    ],
+    [
+      "thousands of requires, each in an argument of the one around it",
+      "app.ts",
+      `import Groq from "groq-sdk";\n${nest(2000, (inner, i) => `const a${i} = require(f(() => { ${inner} }));`, 'const a = require(f("groq-sdk"));')}\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      3,
+    ],
+    [
+      "thousands of imports, each in the import attribute of the one around it",
+      "app.ts",
+      `${nest(2000, (inner) => `import "groq-sdk" with { type: () => { ${inner} } };`, 'import Groq from "groq-sdk";')}\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      2,
+    ],
+  ])("leaves out the look-alike, quickly, on %s", { tags: ["cpu-time"] }, async (_, name, text, bound) => {
+    expect(maxTokens(await quickly(name, text, bound))).toEqual([]);
+  });
 
   it("traces each call through the assignments it can see, not every one of the name in the file", async () => {
     const text = `from groq import Groq\n${times(51, (i) => `def test_${i}():\n    client = Groq()\n    ${call}`)}`;
