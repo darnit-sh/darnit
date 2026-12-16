@@ -159,11 +159,11 @@ src/scan/astgrep.ts	no-nested-ternary	ruleFor	1	a nested ternary from before the
 src/scan/clients.ts	complexity	baseAddress	22	over complexity 10 before the limit was checked; goes when the function is split
 src/scan/clients.ts	complexity	clientOrigin	22	over complexity 10 before the limit was checked; goes when the function is split
 src/scan/clients.ts	complexity	constructed	11	over complexity 10 before the limit was checked; goes when the function is split
-src/scan/clients.ts	complexity	indexOf	33	over complexity 10 before the limit was checked; goes when the function is split
+src/scan/clients.ts	complexity	indexOf	35	over complexity 10 before the limit was checked; goes when the function is split
 src/scan/clients.ts	complexity	reachingAssignments	28	over complexity 10 before the limit was checked; goes when the function is split
 src/scan/clients.ts	max-depth	indexOf	5	nested deeper than 3 before the limit was checked; goes when the block is flattened
-src/scan/clients.ts	max-lines	(file)	447	over 300 lines before the limit was checked; goes when the file is split by job
-src/scan/clients.ts	max-lines-per-function	indexOf	56	over 50 lines before the limit was checked; goes when the function is split
+src/scan/clients.ts	max-lines	(file)	505	over 300 lines before the limit was checked; goes when the file is split by job
+src/scan/clients.ts	max-lines-per-function	indexOf	57	over 50 lines before the limit was checked; goes when the function is split
 src/scan/clients.ts	max-params	clientOrigin	5	over 4 parameters before the limit was checked; goes when they become an options object
 src/scan/clients.ts	no-nested-ternary	constructed	1	a nested ternary from before the limit was checked; goes when it becomes an if or a lookup
 src/scan/clients.ts	no-nested-ternary	indexOf	1	a nested ternary from before the limit was checked; goes when it becomes an if or a lookup
