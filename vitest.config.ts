@@ -13,6 +13,8 @@ export default defineConfig({
       {
         name: "cpu-time",
         description: "Measures CPU time, so CI runs it without coverage, which slows the code it times.",
+        // Only a hang fails on this: the test judges CPU time, which a busy machine stretches less than the clock.
+        timeout: 300_000,
       },
     ],
     // Measured with --coverage, which CI passes on one runner.
