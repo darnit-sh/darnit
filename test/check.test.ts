@@ -340,6 +340,9 @@ describe("check tells OpenAI apart from look-alike clients", () => {
     [`const ${cls} = require ( "${pkg}" ) ;`, cls],
     [`const { ${cls} } = require ( "${pkg}" ) ;`, cls],
     [`const { ${cls} : C } = require ( "${pkg}" ) ;`, "C"],
+    [`const { ${cls} = D } = require ( "${pkg}" ) ;`, cls],
+    [`const { ${cls} : C = D } = require ( "${pkg}" ) ;`, "C"],
+    [`const { ... sdk } = require ( "${pkg}" ) ;`, `sdk.${cls}`],
     [`const ${cls} = require ( "${pkg}//x" ) . default ;`, cls],
   ];
   const pyImports = (pkg: string, cls: string): [string, string][] => [
@@ -408,6 +411,27 @@ describe("check tells OpenAI apart from look-alike clients", () => {
       "nested.js": `const LLM = require(pick("groq-sdk"));\nconst client = new LLM();\n${call}\n`,
     });
     expect(maxTokens(await check(dir))).toEqual(["nested.js:3", "ternary.js:3"]);
+  });
+
+  it("reads the names an import binds itself, not those in code nested in it", async () => {
+    const dir = await scratch({
+      "default.ts": `const { helper = ({ OpenAI }) => OpenAI } = require("groq-sdk");\nconst client = new OpenAI();\n${call}\n`,
+      "attribute.ts": `import "openai" with { type: () => { import Groq from "groq-sdk"; } };\nconst client = new Groq();\n${call}\n`,
+      "required.ts": `import OpenAI from "openai" with { type: () => { import G = require("groq-sdk"); } };\nconst client = new G();\n${call}\n`,
+    });
+    const { hits, coverage } = await checkReport(dir);
+    expect(maxTokens(hits)).toEqual(["default.ts:3"]);
+    expect(coverage.foreignAt).toEqual(["attribute.ts:3", "required.ts:3"]);
+  });
+
+  it("takes `<!--` and `-->` at the start of a line as a comment, as a script does", async () => {
+    const dir = await scratch({
+      "argument.js": `const Groq = require(\n<!-- "openai"\n"groq-sdk");\nconst client = new Groq();\n${call}\n`,
+      "rest.js": `const { ...\n--> x\nsdk } = require("groq-sdk");\nconst client = new sdk.Groq();\n${call}\n`,
+    });
+    const { hits, coverage } = await checkReport(dir);
+    expect(maxTokens(hits)).toEqual([]);
+    expect(coverage.foreignAt).toEqual(["argument.js:5", "rest.js:5"]);
   });
 
   it("follows the client declared in the nearest block, a require with .default, and Volcengine's host", async () => {
@@ -2323,6 +2347,28 @@ describe("check parses each file once", () => {
     expect(coverage.foreign).toBe(1);
     expect(read).toBeLessThan(100);
   });
+
+  it("reads imports and requires with thousands of comments between their own parts without reading each comment", async () => {
+    const create = (client: string) => `${client}.chat.completions.create({ model: "x", max_tokens: 5 });\n`;
+    const code = (pad: string) =>
+      [
+        `import ${pad}Groq ${pad}from "groq-sdk";\nconst a = new Groq();\n${create("a")}`,
+        `const { ${pad}G } = require(${pad}"groq-sdk");\nconst b = new G();\n${create("b")}`,
+        `const { ...${pad}sdk } = require("groq-sdk");\nconst c = new sdk.Groq();\n${create("c")}`,
+      ].join("");
+    const node = SgNode.prototype as unknown as Record<"children" | "namedChildren" | "findAll", () => unknown[]>;
+    const read = async (text: string) => {
+      const spies = (["children", "namedChildren", "findAll"] as const).map((m) => vi.spyOn(node, m));
+      const { coverage } = await checkReport(await scratch({ "app.js": text }));
+      const nodes = spies.flatMap((s) => s.mock.results).reduce((n, r) => n + (r.value as unknown[]).length, 0);
+      for (const spy of spies) spy.mockRestore();
+      return { nodes, foreign: coverage.foreign };
+    };
+    const plain = await read(code(""));
+    expect(plain.foreign).toBe(3);
+    expect(plain.nodes).toBeGreaterThan(0);
+    expect(await read(code("/* c */\n".repeat(3000)))).toEqual(plain);
+  });
 });
 
 /**
@@ -2377,6 +2423,9 @@ describe("check on a repository built to slow it down", () => {
   });
 
   const times = (n: number, line: (i: number) => string) => Array.from({ length: n }, (_, i) => line(i)).join("");
+  /** `level` wrapped around `inner` n times, the outermost last. */
+  const nest = (n: number, level: (inner: string, i: number) => string, inner: string) =>
+    Array.from({ length: n }, (_, i) => i).reduce(level, inner);
   const call = 'client.chat.completions.create(model="x", max_tokens=5)\n';
 
   // Each takes 8 seconds or more when tracing reads every assignment for every call: hundreds of times plain code, and
@@ -2466,7 +2515,8 @@ describe("check on a repository built to slow it down", () => {
     },
   );
 
-  // Comments cost less than plain code; each import a little more, as its names are read from the syntax tree.
+  // Comments cost less than plain code; each import a little more, as its names are read from the syntax tree. Imports
+  // nested in each other cost about what code of their size does; reading each one's nested code made it 30 to 70 times.
   it.each([
     [
       "an import with thousands of comments in it",
@@ -2486,13 +2536,27 @@ describe("check on a repository built to slow it down", () => {
       `${times(3000, (i) => `import { /* c */ G${i} /* c */ } from "groq-sdk";\nconst R${i} = require /* c */ ("groq-sdk");\n`)}const client = new G0();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
       2.5,
     ],
-  ])(
-    "leaves out the look-alike, quickly, on %s",
-    { timeout: 300_000, tags: ["cpu-time"] },
-    async (_, name, text, bound) => {
-      expect(maxTokens(await quickly(name, text, bound))).toEqual([]);
-    },
-  );
+    [
+      "thousands of requires, each in a default value of the one around it",
+      "app.ts",
+      `${nest(2000, (inner, i) => `{ const { a${i} = () => ${inner} } = require("groq-sdk"); }`, "0")}\nconst client = new a0();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      5,
+    ],
+    [
+      "thousands of requires, each in an argument of the one around it",
+      "app.ts",
+      `import Groq from "groq-sdk";\n${nest(2000, (inner, i) => `const a${i} = require(f(() => { ${inner} }));`, 'const a = require(f("groq-sdk"));')}\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      3,
+    ],
+    [
+      "thousands of imports, each in the import attribute of the one around it",
+      "app.ts",
+      `${nest(2000, (inner) => `import "groq-sdk" with { type: () => { ${inner} } };`, 'import Groq from "groq-sdk";')}\nconst client = new Groq();\nclient.chat.completions.create({ max_tokens: 5 });\n`,
+      2,
+    ],
+  ])("leaves out the look-alike, quickly, on %s", { tags: ["cpu-time"] }, async (_, name, text, bound) => {
+    expect(maxTokens(await quickly(name, text, bound))).toEqual([]);
+  });
 
   it("traces each call through the assignments it can see, not every one of the name in the file", async () => {
     const text = `from groq import Groq\n${times(51, (i) => `def test_${i}():\n    client = Groq()\n    ${call}`)}`;
