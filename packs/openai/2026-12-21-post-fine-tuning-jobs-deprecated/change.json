@@ -1,0 +1,43 @@
+{
+  "id": "openai:2026-12-21:post-fine-tuning-jobs-deprecated",
+  "title": "POST /fine_tuning/jobs is deprecated",
+  "status": "candidate",
+  "vendor": "openai",
+  "announcedAt": "2026-12-21",
+  "kind": "deprecation",
+  "surface": {
+    "endpoints": [
+      "/fine_tuning/jobs"
+    ],
+    "sdkSymbols": [
+      "fine_tuning.jobs.create"
+    ]
+  },
+  "classification": "semantic",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/openai/openai-openapi/main/openapi.yaml",
+      "quoteId": "POST /fine_tuning/jobs: endpoint deprecated"
+    }
+  ],
+  "detection": {
+    "astGrepPatterns": {
+      "js": [
+        {
+          "context": "$C.fine_tuning.jobs.create($$$ARGS)",
+          "selector": "call_expression"
+        }
+      ],
+      "py": [
+        {
+          "context": "$C.fine_tuning.jobs.create($$$ARGS)",
+          "selector": "call"
+        }
+      ]
+    }
+  },
+  "notes": {
+    "migration": "POST /fine_tuning/jobs is deprecated; callers need the replacement endpoint.",
+    "citationQuality": "Derived from the vendor's OpenAPI specification; the date is when darnit observed the change there, not when the vendor announced it."
+  }
+}

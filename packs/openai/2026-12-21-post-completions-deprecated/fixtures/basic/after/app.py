@@ -1,0 +1,1 @@
+r = client.completions.create()

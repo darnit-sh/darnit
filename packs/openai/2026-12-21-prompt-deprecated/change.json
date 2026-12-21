@@ -1,0 +1,64 @@
+{
+  "id": "openai:2026-12-21:prompt-deprecated",
+  "title": "prompt is deprecated on POST /realtime/calls/{call_id}/accept, POST /realtime/sessions",
+  "status": "candidate",
+  "vendor": "openai",
+  "announcedAt": "2026-12-21",
+  "kind": "deprecation",
+  "surface": {
+    "endpoints": [
+      "/realtime/calls/{call_id}/accept",
+      "/realtime/sessions"
+    ],
+    "fields": [
+      "prompt"
+    ]
+  },
+  "classification": "semantic",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/openai/openai-openapi/main/openapi.yaml",
+      "quoteId": "POST /realtime/calls/{call_id}/accept prompt: request property `prompt` deprecated"
+    }
+  ],
+  "detection": {
+    "astGrepPatterns": {
+      "js": [
+        {
+          "context": "({ prompt: $V })",
+          "selector": "pair"
+        },
+        {
+          "context": "({ prompt })",
+          "selector": "shorthand_property_identifier"
+        },
+        {
+          "context": "({ \"prompt\": $V })",
+          "selector": "pair"
+        },
+        {
+          "context": "({ 'prompt': $V })",
+          "selector": "pair"
+        }
+      ],
+      "py": [
+        {
+          "context": "f(prompt=$V)",
+          "selector": "keyword_argument"
+        },
+        {
+          "context": "{\"prompt\": $V}",
+          "selector": "pair"
+        },
+        {
+          "context": "{'prompt': $V}",
+          "selector": "pair"
+        }
+      ]
+    }
+  },
+  "notes": {
+    "migration": "prompt is deprecated on POST /realtime/calls/{call_id}/accept, POST /realtime/sessions.",
+    "citationQuality": "Derived from the vendor's OpenAPI specification; the date is when darnit observed the change there, not when the vendor announced it."
+  }
+}
